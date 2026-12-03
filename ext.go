@@ -50,14 +50,14 @@ func (sb *SafeBuffer) Write(p []byte) (n int, err error) {
 }
 
 // WriteByte override parent WriteByte method
-func (sb *SafeBuffer) WriteByte(b byte)  error {
+func (sb *SafeBuffer) WriteByte(b byte) error {
 	sb.mu.Lock()
 	defer sb.mu.Unlock()
 	return sb.Buffer.WriteByte(b)
 }
 
 // WriteRune override parent WriteRune method
-func (sb *SafeBuffer) WriteRune(r rune)  (int,error) {
+func (sb *SafeBuffer) WriteRune(r rune) (int, error) {
 	sb.mu.Lock()
 	defer sb.mu.Unlock()
 	return sb.Buffer.WriteRune(r)
@@ -115,8 +115,8 @@ func MockEnvValue(key, val string, fn func(nv string)) {
 
 // MockOsEnv mock clean os.Environ by set input map
 //
-//  - will CLEAR all old ENV data, use given a data map.
-//  - will RECOVER old ENV after fn run.
+//   - will CLEAR all old ENV data, use given a data map.
+//   - will RECOVER old ENV after fn run.
 func MockOsEnv(mp map[string]string, fn func()) {
 	os.Clearenv()
 	for key, val := range mp {

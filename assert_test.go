@@ -3,6 +3,7 @@ package assert_test
 import (
 	"errors"
 	"fmt"
+	"math"
 	"reflect"
 	"testing"
 
@@ -359,4 +360,15 @@ func TestRequire(t *testing.T) {
 
 	as.Must(true)
 	assert.True(t, as.IsOk())
+}
+
+func TestLen_uint(t *testing.T) {
+	tc := &tCustomTesting{T: t}
+
+	// uint64 values above math.MaxInt64 must keep their full decimal width.
+	assert.Len(tc, uint64(math.MaxUint64), 20)
+	assert.StrEq(t, "", tc.ResetGet())
+
+	assert.LenGt(tc, uint64(math.MaxUint64), 19)
+	assert.StrEq(t, "", tc.ResetGet())
 }

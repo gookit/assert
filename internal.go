@@ -100,23 +100,29 @@ func mathCompare(first, second any, op string) bool {
 		return false
 	}
 
-	switch fVal := first.(type) {
-	case float64:
-		if sVal, err := toFloat(second); err == nil {
-			return mathCompFloat(fVal, sVal, op)
+	// Preserve fractional bounds on either side and keep integer-only comparisons exact.
+	if isFloat(first) || isFloat(second) {
+		a, err := toFloat(first)
+		if err != nil {
+			return false
 		}
-	case float32:
-		if sVal, err := toFloat(second); err == nil {
-			return mathCompFloat(float64(fVal), sVal, op)
-		}
-	default: // as int64
-		if int1, err := toInt64(first); err == nil {
-			if int2, err2 := toInt64(second); err2 == nil {
-				return mathCompInt64(int1, int2, op)
-			}
-		}
+		b, err := toFloat(second)
+		return err == nil && mathCompFloat(a, b, op)
 	}
 
+	a, err := toInt64(first)
+	if err != nil {
+		return false
+	}
+	b, err := toInt64(second)
+	return err == nil && mathCompInt64(a, b, op)
+}
+
+func isFloat(v any) bool {
+	switch v.(type) {
+	case float32, float64:
+		return true
+	}
 	return false
 }
 

@@ -372,3 +372,14 @@ func TestLen_uint(t *testing.T) {
 	assert.LenGt(tc, uint64(math.MaxUint64), 19)
 	assert.StrEq(t, "", tc.ResetGet())
 }
+
+func TestCompareFractionalBounds(t *testing.T) {
+	assert.Lt(t, 2, 2.5)
+	assert.Gt(t, -2, float32(-2.5))
+	assert.Gt(t, 2.5, 2)
+	assert.Lt(t, int64(1<<53), int64(1<<53)+1)
+
+	tc := &tCustomTesting{T: t}
+	assert.False(t, assert.Gte(tc, 2, 2.5))
+	assert.False(t, assert.Lte(tc, -2, float32(-2.5)))
+}
